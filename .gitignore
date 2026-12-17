@@ -1,3 +1,20 @@
+# Environment & secrets
+.env
+
+# Database lokal (SQLite)
+*.db
+*.db-shm
+*.db-wal
+
+# Binary, build cache & hasil distribusi
+rozon-go-bot
+rozon-go-bot.exe
+dist/
+.gocache/
+
+# Folder staging upload
+ROZON-UPLOAD/
+
 # Environment variables and secrets
 .env
 .env.*
