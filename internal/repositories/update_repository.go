@@ -15,6 +15,17 @@ func NewUpdateRepository(db *database.DB) *UpdateRepository {
 	return &UpdateRepository{db: db}
 }
 
+func (r *UpdateRepository) HasAnyAnnouncement() (bool, error) {
+	r.db.Mu.Lock()
+	defer r.db.Mu.Unlock()
+
+	var count int
+	if err := r.db.Conn.QueryRow(`SELECT COUNT(*) FROM bot_updates`).Scan(&count); err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
 func (r *UpdateRepository) WasAnnounced(version string) (bool, error) {
 	r.db.Mu.Lock()
 	defer r.db.Mu.Unlock()

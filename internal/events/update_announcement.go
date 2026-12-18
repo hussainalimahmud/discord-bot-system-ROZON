@@ -43,21 +43,42 @@ func (h *Handler) announceCurrentUpdate(s *discordgo.Session) {
 		log.Printf("Gagal mencari pengumuman versi %s sebelumnya: %v", config.BotVersion, err)
 	}
 
-	var notes strings.Builder
-	for _, note := range config.UpdateNotes {
-		fmt.Fprintf(&notes, "• %s\n", note)
+	var embed *discordgo.MessageEmbed
+	hasAny, err := h.CmdCtx.UpdateRepo.HasAnyAnnouncement()
+	if err != nil {
+		log.Printf("Gagal memeriksa riwayat pengumuman bot: %v", err)
+		return
 	}
-	embed := &discordgo.MessageEmbed{
-		Title:       "🚀 Pembaruan Bot ROZON",
-		Description: fmt.Sprintf("Bot sekarang berjalan pada versi **%s**.", config.BotVersion),
-		Color:       0x5865F2,
-		Fields: []*discordgo.MessageEmbedField{
-			{Name: "Versi sebelumnya", Value: config.PreviousBotVersion, Inline: true},
-			{Name: "Jenis update", Value: config.UpdateType, Inline: true},
-			{Name: "Yang diperbarui", Value: notes.String(), Inline: false},
-		},
-		Footer:    &discordgo.MessageEmbedFooter{Text: "ROZON • " + marker},
-		Timestamp: time.Now().Format(time.RFC3339),
+
+	if !hasAny {
+		embed = &discordgo.MessageEmbed{
+			Title:       "🎉 Bot ROZON Telah Ditambahkan!",
+			Description: fmt.Sprintf("Bot ROZON resmi aktif dan siap digunakan di server ini pada versi **%s**.", config.BotVersion),
+			Color:       0x2ECC71,
+			Fields: []*discordgo.MessageEmbedField{
+				{Name: "Versi Awal", Value: config.BotVersion, Inline: true},
+				{Name: "Panduan", Value: "Gunakan `/info_bot` untuk melihat daftar fitur dan perintah yang tersedia.", Inline: false},
+			},
+			Footer:    &discordgo.MessageEmbedFooter{Text: "ROZON • " + marker},
+			Timestamp: time.Now().Format(time.RFC3339),
+		}
+	} else {
+		var notes strings.Builder
+		for _, note := range config.UpdateNotes {
+			fmt.Fprintf(&notes, "• %s\n", note)
+		}
+		embed = &discordgo.MessageEmbed{
+			Title:       "🚀 Pembaruan Bot ROZON",
+			Description: fmt.Sprintf("Bot sekarang berjalan pada versi **%s**.", config.BotVersion),
+			Color:       0x5865F2,
+			Fields: []*discordgo.MessageEmbedField{
+				{Name: "Versi sebelumnya", Value: config.PreviousBotVersion, Inline: true},
+				{Name: "Jenis update", Value: config.UpdateType, Inline: true},
+				{Name: "Yang diperbarui", Value: notes.String(), Inline: false},
+			},
+			Footer:    &discordgo.MessageEmbedFooter{Text: "ROZON • " + marker},
+			Timestamp: time.Now().Format(time.RFC3339),
+		}
 	}
 
 	message, err := s.ChannelMessageSendEmbed(config.ChannelPengumuman, embed)

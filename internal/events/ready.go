@@ -72,7 +72,21 @@ func (h *Handler) startDeadlineChecker() {
 				var sendErr error
 
 				if r.IsPublic {
-					_, sendErr = h.Session.ChannelMessageSend(config.ChannelPengumuman, fmt.Sprintf("📢 **PENGUMUMAN JADWAL!**\n@everyone **%s** sudah tiba chuyy! (Pembuat: <@%s>)", r.Task, r.UserID))
+					embed := &discordgo.MessageEmbed{
+						Title:       "📢 PENGUMUMAN JADWAL!",
+						Description: fmt.Sprintf("## **%s**", r.Task),
+						Color:       0xF1C40F,
+						Fields: []*discordgo.MessageEmbedField{
+							{Name: "📅 Tanggal", Value: now.Format("02 January 2006"), Inline: true},
+							{Name: "👤 Pembuat", Value: fmt.Sprintf("<@%s>", r.UserID), Inline: true},
+						},
+						Footer:    &discordgo.MessageEmbedFooter{Text: "ROZON • Pengingat Jadwal Publik"},
+						Timestamp: now.Format(time.RFC3339),
+					}
+					_, sendErr = h.Session.ChannelMessageSendComplex(config.ChannelPengumuman, &discordgo.MessageSend{
+						Content: "@everyone",
+						Embeds:  []*discordgo.MessageEmbed{embed},
+					})
 				} else {
 					embed := &discordgo.MessageEmbed{
 						Title: "⏰ Pengingat Privat (Selesai)",
@@ -138,10 +152,9 @@ func (h *Handler) runPromotionScan() {
 		}
 	}
 
-	legID := config.RoleTingkatanIDs[3]
-	vetID := config.RoleTingkatanIDs[4]
-	senID := config.RoleTingkatanIDs[5]
-	staffIDs := config.RoleTingkatanIDs[:3]
+	legID := config.LegendRoleID
+	vetID := config.VeteranRoleID
+	senID := config.SeniorRoleID
 
 	checkedCount := 0
 	karmaUpdated := 0
@@ -226,14 +239,7 @@ func (h *Handler) runPromotionScan() {
 				}
 			}
 
-			isStaff := false
-			for _, sid := range staffIDs {
-				if services.ContainsString(member.Roles, sid) {
-					isStaff = true
-					break
-				}
-			}
-			if isStaff || member.JoinedAt.IsZero() {
+			if member.JoinedAt.IsZero() {
 				continue
 			}
 

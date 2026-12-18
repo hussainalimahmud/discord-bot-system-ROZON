@@ -2,7 +2,7 @@
 
 ## 📌 Aturan & Instruksi Penulisan `VERSION.md`
 
-Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
+Bagi siapa pun (termasuk AI Assistant) yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
 
 1. **Sifat Append-Only (Hanya Menambahkan di Paling Bawah)**:
    - **DILARANG MENGEDIT ATAU MENGHAPUS** entri catatan yang sudah ditulis sebelumnya, meskipun ada perubahan rencana, koreksi, atau pembatalan kode.
@@ -47,9 +47,17 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
    - **Prinsip Selalu Maju (*Monotonic*)**: Nomor versi **tidak pernah mundur**. Jika posisi sudah di `1.3.0` (atau `1.4.1`) lalu ada perbaikan pada fitur lama (misal Fitur `1.2`), versinya tetap lanjut ke `1.3.1` / `1.4.2` (jika patch) atau `1.4.0` / `1.5.0` (jika fitur baru)—bukan balik ke `1.2.x`.
    - **Angka Keempat (Opsional)**: Tidak perlu dipakai sehari-hari; hanya untuk tahapan/hotfix darurat jika benar-benar dibutuhkan (misal `1.2.1.1-B`).
    - **Kode Kategori**: `F` fitur, `B` bugfix, `S` keamanan, `O` optimasi, `R` refactor, `M` migration. Dapat digabung dalam satu versi jika update mencakup beberapa kategori (contoh: `1.3.0-FB`).
-   - **Deploy**: jika terdapat tulisan <Deploy> berarti itu versi update terakhir yang akan di masukan ke config/version.go dan akan di deploy ke server. Jadi penulisan version.go akan di mulai dari versi setelah versi yang dideploy. 
 
-5. **Keamanan dan Privasi**:
+5. **Penanda Deploy (`[DEPLOY]`)**:
+   - **[DEPLOY]** di baris baru tepat di bawah entri terakhir yang sudah di-deploy ke server.
+   - **Cara Kerja**:
+     - Penanda deploy menandai **batas versi terakhir yang sudah live** di server.
+     - Saat mengisi `internal/config/version.go`, `PreviousBotVersion` **wajib** memakai versi yang tepat memiliki penanda deploy tersebut, dan `UpdateNotes` merangkum seluruh perubahan **setelah** penanda deploy itu (kecuali jika perubahan memang sengaja tidak diumumkan ke member).
+   - **Aturan Ketat Edit**:
+     - **DILARANG MEMINDAHKAN ATAU MENGGESER** penanda deploy ke versi lain.
+     - **WAJIB** baca bagian paling bawah `VERSION.md` terlebih dahulu sebelum menambah entri baru, lalu tempel entri baru **di bawah** penanda deploy yang sudah ada.
+
+6. **Keamanan dan Privasi**:
    - Jangan pernah mencatat token, secret, password, isi `.env`, atau data sensitif lainnya.
 
 ## Riwayat update =====================================================================================================================================================
@@ -129,6 +137,7 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
 - **Sebelum**: Durasi typo atau tidak valid dapat dianggap sebagai hukuman permanen.
 - **Sesudah**: Durasi typo/tidak valid dan durasi terlalu besar ditolak dengan pesan format yang benar. Input kosong tetap berarti permanen.
 - **Alasan**: Mencegah member terhukum permanen akibat salah ketik argumen durasi.
+- **[DEPLOY]**
 
 #### Fitur 1.3 - Peningkatan Anti-Spam Chat dan Eskalasi Penjara
 
@@ -180,6 +189,7 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
 - **File Terkait**: `internal/services/anti_spam_service.go`, `internal/config/version.go`
 - **Perubahan**: Jendela untuk mendeteksi 6 aksi keluar/masuk diperpanjang dari 10 menjadi 15 detik. Jendela 10 detik untuk 2 aksi setelah peringatan tetap.
 - **Alasan**: Memberi waktu lebih longgar untuk mendeteksi pola spam keluar-masuk yang berulang.
+- **[DEPLOY]**
 
 ##### Patch 1.5.2 - Embed Log Auto-Disconnect Satpam
 
@@ -219,6 +229,7 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
   - `/admin_role tambah` dengan `BoosterRoleID` otomatis mencatat member ke `permanent_vip`, dan `/admin_role cabut` menghapusnya.
   - `OnGuildMemberUpdate`, `[Sinkronisasi]`, dan `RestorePrisonerRoles` mempertahankan `BoosterRoleID` bagi member di `permanent_vip` walau tidak boost server, sambil tetap menyita role VIP di Discord selama dipenjara dan mengembalikannya saat bebas.
 - **Alasan**: Memungkinkan pemberian role VIP permanen kepada donatur (seperti Saweria) tanpa perlu boost server, tetap hemat RAM karena disimpan di SQLite, dan tetap patuh pada aturan penyitaan role penjara.
+- **[DEPLOY]**
 
 ##### Patch 1.6.1 - Pembersihan Log Console Soundboard & Standardisasi Embed Log Admin
 
@@ -230,5 +241,67 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
   - Mengubah `[SYSTEM ALERT]` soundboard di `voice.go` menjadi `ChannelMessageSendEmbed` sehingga 100% pesan ke `ChannelLogAdmin` berbentuk embed.
 - **Alasan**: Menjaga log console Discloud tetap ringkas dan memastikan seluruh catatan hukuman maupun peringatan sistem di `ChannelLogAdmin` tampil seragam dalam bentuk embed.
 
+##### Patch 1.6.2 - Pemisahan Role Kenaikan (Senior, Veteran, Legend) dari Role Staff
 
+[2026-12-17] [VERSI: 1.6.2-R] [TIPE: UBAH] - Memisahkan Role Kenaikan Pangkat dari Role Staff di Config dan Sinkronisasi
+- **File Terkait**: `internal/config/config.go`, `internal/events/ready.go`, `internal/commands/admin_role.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Memisahkan `LegendRoleID`, `VeteranRoleID`, dan `SeniorRoleID` ke konstanta tersendiri serta `RoleKenaikanIDs` di `config.go`.
+  - Memindahkan `StaffAdminRoleID`, `ModeratorRoleID`, dan `HelperRoleID` ke blok konstanta role umum bersama `MemberRoleID` dan `BoosterRoleID`, serta mengelompokkannya dalam `RoleStaffIDs`.
+  - Menghapus pengecualian `isStaff` pada `runPromotionScan()` di `ready.go` sehingga member yang memiliki role Admin, Moderator, Helper, atau role lainnya tetap menerima kenaikan pangkat Senior/Veteran/Legend otomatis.
+  - Memperbarui `/admin_role` agar penukaran otomatis hanya berlaku di dalam masing-masing kelompok (`RoleKenaikanIDs` atau `RoleStaffIDs`), bukan saling menghapus antara role staff dan role kenaikan.
+- **Alasan**: Role kenaikan pangkat murni hanya untuk Senior, Veteran, dan Legend berdasarkan lama bergabung, sehingga staff maupun member dengan role lain tetap mendapatkan role kenaikan tanpa saling bentrok.
+
+##### Patch 1.6.3 - Pengecualian Anti-Spam Chat untuk Channel Bot Command
+
+[2026-12-17] [VERSI: 1.6.3-B] [TIPE: UBAH] - Membebaskan ChannelBotCommand dari Deteksi Spam Chat
+- **File Terkait**: `internal/events/message.go`, `internal/config/config.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Menambahkan pengecualian `m.ChannelID != config.ChannelBotCommand` pada pengecekan anti-spam chat (`flood` dan `duplicate`) di `OnMessageCreate`.
+- **Alasan**: Channel bot command memang sering digunakan untuk menjalankan command berulang-ulang, sehingga sengaja dibebaskan dari penalti anti-spam chat (bukan celah/bug).
+
+##### Patch 1.6.4 - Menonaktifkan Trigger Chat di Channel Tempat Diskusi
+
+[2026-12-17] [VERSI: 1.6.4-B] [TIPE: UBAH] - Menonaktifkan Trigger Chat di ChannelTempatDiskusi dengan Tetap Mempertahankan Sapaan dan Pamit
+- **File Terkait**: `internal/events/message.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Menambahkan pengecekan `m.ChannelID == config.ChannelTempatDiskusi` pada `OnMessageCreate` untuk menonaktifkan trigger `!uhuy`, `!login`, `!nobar`, dan `g!aturan` di channel diskusi.
+  - Balasan sapaan (`IsGreeting`) dan salam pamit (`IsFarewell`) tetap aktif di `ChannelTempatDiskusi`.
+- **Alasan**: Menjaga obrolan di channel diskusi tetap rapi dari balasan trigger atau `@everyone` tanpa menghilangkan interaksi sapaan dan pamit member.
+- **[DEPLOY]**
+
+##### Patch 1.6.5 - Embed Pengumuman Jadwal Publik
+
+[2026-12-17] [VERSI: 1.6.5-R] [TIPE: UBAH] - Mengubah Pengumuman Jadwal Publik Menjadi Embed di ChannelPengumuman
+- **File Terkait**: `internal/events/ready.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Mengubah pengiriman pengingat publik (`r.IsPublic`) pada `startDeadlineChecker()` di `ready.go` dari pesan teks biasa menjadi `ChannelMessageSendComplex` dengan ping `@everyone` dan embed berjudul `📢 PENGUMUMAN JADWAL!`, deskripsi `**<tugas>** sudah tiba chuyy!`, serta field Tanggal dan Pembuat.
+- **Alasan**: Membuat tampilan pengumuman jadwal publik di `ChannelPengumuman` lebih rapi dan konsisten dengan pengingat privat yang sudah berbentuk embed, tanpa menghilangkan notifikasi `@everyone`.
+- **[DEPLOY]**
+
+##### Patch 1.6.6 - Memperbesar Teks Deskripsi Embed Pengumuman Jadwal Publik
+
+[2026-12-17] [VERSI: 1.6.6-R] [TIPE: UBAH] - Menambahkan Heading Markdown pada Deskripsi Embed Pengumuman Publik
+- **File Terkait**: `internal/events/ready.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Mengubah format `Description` pada embed pengumuman jadwal publik di `ready.go` menjadi `## **<tugas>** sudah tiba chuyy!` agar ukuran teks lebih besar dan menonjol di Discord.
+- **Alasan**: Memudahkan member membaca isi pengumuman jadwal secara cepat di `ChannelPengumuman`.
+
+##### Patch 1.6.7 - Menyederhanakan Deskripsi Embed Pengumuman Publik
+
+[2026-12-17] [VERSI: 1.6.7-R] [TIPE: UBAH] - Menghapus Teks "sudah tiba chuyy!" pada Deskripsi Embed Pengumuman Publik
+- **File Terkait**: `internal/events/ready.go`
+- **Perubahan**:
+  - Mengubah format `Description` pada embed pengumuman jadwal publik di `ready.go` menjadi `## **<tugas>**` (tanpa tambahan teks `sudah tiba chuyy!`).
+- **Alasan**: Membuat tampilan isi pengumuman jadwal lebih ringkas, fokus pada nama jadwal/kegiatan, dan sengaja tidak dicatat ke `version.go` atas permintaan pemilik bot.
+
+#### Fitur 1.7 - Embed Sambutan Awal Saat Database Versi Kosong
+
+[2026-12-18] [VERSI: 1.7.0-F] [TIPE: TAMBAH] - Membedakan Pengumuman Awal Bot Baru Aktif Ketika Tabel `bot_updates` Masih Kosong
+- **File Terkait**: `internal/repositories/update_repository.go`, `internal/events/update_announcement.go`, `internal/config/version.go`
+- **Fitur (F)**:
+  - Menambahkan `HasAnyAnnouncement()` pada `UpdateRepository` untuk mengecek apakah tabel `bot_updates` di SQLite masih kosong.
+  - Jika `bot_updates` kosong (dan marker versi saat ini belum ada di `#pengumuman`), `announceCurrentUpdate` mengirim embed **"🎉 Bot ROZON Telah Ditambahkan!"** (berisi versi awal dan panduan `/info_bot`) lalu mencatatnya ke `bot_updates`.
+  - Jika `bot_updates` sudah memiliki riwayat versi sebelumnya, bot tetap mengirim embed pembaruan normal **"🚀 Pembaruan Bot ROZON"**.
+- **Alasan**: Agar saat bot pertama kali dipasang di server atau dijalankan dengan database baru, pengumuman yang tampil adalah sambutan bot ditambahkan—bukan seolah-olah update dari versi lama.
 

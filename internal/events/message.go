@@ -25,7 +25,7 @@ func (h *Handler) OnMessageCreate(s *discordgo.Session, m *discordgo.MessageCrea
 	}
 
 	spamKey := fmt.Sprintf("%s:%s", m.GuildID, m.Author.ID)
-	if !h.CmdCtx.AntiSpam.IsChatPenaltyActive(spamKey, now) {
+	if m.ChannelID != config.ChannelBotCommand && !h.CmdCtx.AntiSpam.IsChatPenaltyActive(spamKey, now) {
 		decision := h.CmdCtx.AntiSpam.RecordChat(spamKey, m.Content, now)
 		if decision != services.ChatSpamAllowed {
 			var timeoutDur time.Duration
@@ -132,20 +132,21 @@ func (h *Handler) OnMessageCreate(s *discordgo.Session, m *discordgo.MessageCrea
 		}
 	}
 
+	isDiscussionChannel := m.ChannelID == config.ChannelTempatDiskusi
 	switch {
-	case analysis.IsPing:
+	case !isDiscussionChannel && analysis.IsPing:
 		if isAdminMessageAuthor(s, m) || h.CmdCtx.AntiSpam.CheckAndSetTriggerCooldown("ping:"+m.GuildID, services.TriggerCooldownDuration, now) {
 			_, _ = s.ChannelMessageSend(m.ChannelID, "CIIIHUUUYYY!!!")
 		}
-	case analysis.IsLogin:
+	case !isDiscussionChannel && analysis.IsLogin:
 		if isAdminMessageAuthor(s, m) || h.CmdCtx.AntiSpam.CheckAndSetTriggerCooldown("everyone:"+m.GuildID, services.TriggerCooldownDuration, now) {
 			_, _ = s.ChannelMessageSend(m.ChannelID, "@everyone Sudah Waktunya Log in.")
 		}
-	case analysis.IsNobar:
+	case !isDiscussionChannel && analysis.IsNobar:
 		if isAdminMessageAuthor(s, m) || h.CmdCtx.AntiSpam.CheckAndSetTriggerCooldown("everyone:"+m.GuildID, services.TriggerCooldownDuration, now) {
 			_, _ = s.ChannelMessageSend(m.ChannelID, "@everyone Chom.... Kita NoBar Bareng.")
 		}
-	case analysis.IsRules:
+	case !isDiscussionChannel && analysis.IsRules:
 		if isAdminMessageAuthor(s, m) || h.CmdCtx.AntiSpam.CheckAndSetRulesCooldown(m.GuildID, now) {
 			if _, err := s.ChannelMessageSendEmbed(m.ChannelID, commands.GetRulesEmbed()); err != nil {
 				log.Printf("Gagal mengirim embed rules via chat: %v", err)

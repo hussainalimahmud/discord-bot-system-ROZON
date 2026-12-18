@@ -24,7 +24,7 @@ ROZON.go/
 ├── .gitignore
 ├── README.md
 ├── VERSION.md
-├── STRUKTUR.md
+├── STRUCTURE.md
 ├── assets/
 │   └── logo.jpeg
 └── internal/
@@ -83,12 +83,12 @@ ROZON.go/
 - **`.gitignore`** — Daftar file/folder lokal yang diabaikan Git (`.env`, `*.db`, binary build, cache, dan folder staging).
 - **`README.md`** — Panduan ringkas fitur, daftar command, instalasi lokal, dan deployment.
 - **`VERSION.md`** — Catatan riwayat perubahan teknis (*append-only*) beserta aturan penulisan versi.
-- **`STRUKTUR.md`** — Dokumen struktur folder dan tanggung jawab berkas ini.
+- **`STRUCTURE.md`** — Dokumen struktur folder dan tanggung jawab berkas ini.
 - **`assets/logo.jpeg`** — Aset opsional untuk thumbnail embed `/info_bot`.
 
 ## `internal/config` — Konfigurasi & Info Rilis
 
-- **`config.go`** — Placeholder ID server, channel, role, nama file database/aset, trigger pesan (`!uhuy`, `!login`, `!nobar`, `g!aturan`), daftar kata sapaan/pamit/kasar, serta slice role pangkat dan karma.
+- **`config.go`** — ID server, channel (`ChannelTempatDiskusi`, `ChannelChatLobby`, `ChannelBotCommand`, `ChannelLogAdmin`, `ChannelPengumuman`), role (termasuk `RoleStaffIDs`, `RoleKenaikanIDs`, dan `KarmaRoleIDs`), nama file database/aset, trigger pesan (`!uhuy`, `!login`, `!nobar`, `g!aturan`), serta daftar kata sapaan/pamit/kasar.
 - **`version.go`** — Versi aktif (`BotVersion`), versi deploy sebelumnya (`PreviousBotVersion`), jenis update, dan ringkasan catatan rilis untuk pengumuman otomatis ke Discord.
 
 ## `internal/models` — Bentuk Data
@@ -107,7 +107,7 @@ ROZON.go/
 - **`reminder_repository.go`** — Menyimpan, membaca, mencari jadwal jatuh tempo, dan menghapus pengingat di `deadlines`.
 - **`prisoner_repository.go`** — Menyimpan, membaca, mencari tahanan yang masa hukumannya habis, dan menghapus data di `penjara`.
 - **`ticket_repository.go`** — Menyimpan waktu aktivitas terakhir tiket di `ticket_activity` agar pelacakan tetap pulih setelah restart.
-- **`update_repository.go`** — Mencatat versi dan ID pesan pengumuman di `bot_updates` agar pengumuman versi tidak dikirim ganda.
+- **`update_repository.go`** — Mengecek riwayat pengumuman (`HasAnyAnnouncement`, `WasAnnounced`) serta mencatat versi dan ID pesan pengumuman di `bot_updates` agar pengumuman versi tidak dikirim ganda.
 - **`vip_repository.go`** — Menyimpan, mengecek, memuat, dan menghapus daftar VIP permanen pada tabel `permanent_vip`.
 
 ## `internal/services` — Aturan Bisnis & State Sementara
@@ -137,11 +137,11 @@ ROZON.go/
 ## `internal/events` — Event Discord & Penjadwalan
 
 - **`handler.go`** — Mendaftarkan event handler Discord dan memulai seluruh goroutine latar belakang.
-- **`ready.go`** — Mengumumkan versi baru, memulihkan pelacakan tiket, mereset state Satpam dari sesi lama, menyinkronkan slash command, serta menjalankan scheduler pengingat, pembebasan tahanan, pembersihan tiket, cleanup anti-spam, maintenance 24 jam, dan `[Sinkronisasi]` satu kali jalan (Karma, Pangkat, VIP Booster, Penjara).
-- **`message.go`** — Menangani pesan masuk: update aktivitas tiket, anti-spam chat & eskalasi auto-penjara 1 hari, poin & karma, filter kata kasar, serta auto-reply dengan cooldown.
+- **`ready.go`** — Mengumumkan versi baru, memulihkan pelacakan tiket, mereset state Satpam dari sesi lama, menyinkronkan slash command, serta menjalankan scheduler pengingat (publik berbentuk embed ke `ChannelPengumuman` & privat ke `ChannelLogAdmin`), pembebasan tahanan, pembersihan tiket, cleanup anti-spam, maintenance 24 jam, dan `[Sinkronisasi]` satu kali jalan (Karma, Pangkat, VIP Booster, Penjara).
+- **`message.go`** — Menangani pesan masuk: update aktivitas tiket, anti-spam chat & eskalasi auto-penjara 1 hari (dikecualikan di `ChannelBotCommand`), poin & karma, filter kata kasar, serta auto-reply dengan cooldown (trigger dimatikan di `ChannelTempatDiskusi`, sapaan & pamit tetap aktif).
 - **`member.go`** — Menangani member baru: mendaftarkan user, menerapkan anti-jailbreak jika berstatus tahanan saat rejoin, menyinkronkan karma awal, dan mengirim sambutan lobby.
 - **`booster.go`** — Menangani event `GuildMemberUpdate` untuk memberi/mencabut role VIP booster secara real-time (dengan pengecekan status penjara dan VIP permanen).
-- **`voice.go`** — Mendeteksi spam soundboard saat Satpam berjaga.
-- **`voice_guard.go`** — Memantau keluar/masuk voice channel untuk anti-spam dan auto-disconnect Satpam saat channel kosong 2 menit 30 detik.
+- **`voice.go`** — Mendeteksi spam soundboard saat Satpam berjaga dan mengirim laporan/alert embed ke `ChannelLogAdmin`.
+- **`voice_guard.go`** — Memantau keluar/masuk voice channel untuk anti-spam (beserta log embed admin saat timeout) dan auto-disconnect Satpam saat channel kosong 2 menit 30 detik.
 - **`interaction.go`** — Meneruskan slash command, tombol, modal, dan menangani penghapusan channel (tiket & Satpam).
-- **`update_announcement.go`** — Mengirim embed pengumuman update 1x per versi ke channel pengumuman dan mencatatnya ke SQLite.
+- **`update_announcement.go`** — Mengirim embed sambutan awal jika tabel `bot_updates` kosong, atau embed pembaruan 1x per versi ke `ChannelPengumuman` dan mencatatnya ke SQLite.

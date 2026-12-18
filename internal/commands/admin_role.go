@@ -87,10 +87,16 @@ func handleMultiRoleAction(ctx *Context, s *discordgo.Session, i *discordgo.Inte
 					}
 					continue
 				}
-				if services.ContainsString(config.RoleTingkatanIDs, rID) {
-					for _, tingkatanID := range config.RoleTingkatanIDs {
-						if tingkatanID != rID && services.ContainsString(member.Roles, tingkatanID) {
-							_ = s.GuildMemberRoleRemove(i.GuildID, mID, tingkatanID)
+				if services.ContainsString(config.RoleKenaikanIDs, rID) {
+					for _, kenaikanID := range config.RoleKenaikanIDs {
+						if kenaikanID != rID && services.ContainsString(member.Roles, kenaikanID) {
+							_ = s.GuildMemberRoleRemove(i.GuildID, mID, kenaikanID)
+						}
+					}
+				} else if services.ContainsString(config.RoleStaffIDs, rID) {
+					for _, staffID := range config.RoleStaffIDs {
+						if staffID != rID && services.ContainsString(member.Roles, staffID) {
+							_ = s.GuildMemberRoleRemove(i.GuildID, mID, staffID)
 						}
 					}
 				}

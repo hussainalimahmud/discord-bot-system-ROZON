@@ -2,16 +2,14 @@ package config
 
 // Update the version and release notes before preparing a new bot release.
 const (
-	BotVersion         = "1.6.0-F"
-	PreviousBotVersion = "1.5.1-B"
+	BotVersion         = "1.7.0-F"
+	PreviousBotVersion = "1.6.5-R"
 	UpdateType         = "Fitur Baru + Perbaikan"
 )
 
 var UpdateNotes = []string{
-	"Menambah fitur VIP Permanen dari Admin (member tetap mendapat role VIP walaupun tidak sedang boost server).",
-	"Role VIP kini disita sementara selama member berada di penjara dan otomatis kembali setelah bebas.",
-	"Perbaikan aturan penjara agar role Karma, sambutan member baru, dan pengelolaan role tidak bentrok dengan status tahanan.",
-	"Perbaikan tampilan notifikasi log admin menjadi embed serta efisiensi sinkronisasi role server.",
+	"Menambah pengumuman sambutan otomatis saat bot pertama kali aktif dengan database versi yang masih kosong.",
+	"Menyederhanakan dan memperbesar tampilan teks pada embed pengumuman jadwal publik.",
 }
 
 func UpdateMarker() string {

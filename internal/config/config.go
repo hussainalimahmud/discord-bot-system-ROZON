@@ -1,50 +1,72 @@
 package config
 
 const (
-	GuildID           = "GUILD_ID_DISINI"
-	ChannelChatLobby  = "CHANNEL_LOBBY_ID"
-	ChannelLogAdmin   = "CHANNEL_LOG_ADMIN_ID"
-	ChannelPengumuman = "CHANNEL_PENGUMUMAN_ID"
-	ChannelAdmin      = "CHANNEL_ADMIN_ID"
-	ChannelNewMember  = "CHANNEL_NEW_MEMBER_ID"
+	//guild/channel IDs
+	GuildID              = "YOUR_GUILD_ID"
+	ChannelTempatDiskusi = "CHANNEL_ID_DISCUSSION"
+	ChannelChatLobby     = "CHANNEL_ID_CHAT_LOBBY"
+	ChannelBotCommand    = "CHANNEL_ID_BOT_COMMAND"
+	ChannelLogAdmin      = "CHANNEL_ID_LOG_ADMIN"
+	ChannelPengumuman    = "CHANNEL_ID_ANNOUNCEMENT"
+	ChannelDemo          = "CHANNEL_ID_DEMO" //temporary channel for testing new features
 
-	AdminRoleID     = "ROLE_ADMIN_BESAR_ID"
-	MagangRoleID    = "ROLE_AKSES_BOT_ID"
-	StageShowRoleID = "ROLE_AKSES_STAGE_ID"
-	MemberRoleID    = "ROLE_MEMBER_ID"
-	BotMemberRoleID = "ROLE_BOT_MEMBER_ID"
-	CriminalRoleID  = "ROLE_KRIMINAL_ID"
-	BoosterRoleID   = "ROLE_VIP_BOOSTER_ID"
+	//role IDs
+	AdminRoleID      = "ROLE_OWNER"
+	BotMemberRoleID  = "ROLE_BOT"
+	MagangRoleID     = "ROLE_ACCESS_BOT"
+	StageShowRoleID  = "ROLE_ACCESS_STAGE"
+	BoosterRoleID    = "ROLE_VIP/BOOSTER"
+	StaffAdminRoleID = "ROLE_ADMIN"
+	ModeratorRoleID  = "ROLE_MODERATOR"
+	HelperRoleID     = "ROLE_HELPER"
+	LegendRoleID     = "ROLE_LEGEND"
+	VeteranRoleID    = "ROLE_VETERAN"
+	SeniorRoleID     = "ROLE_SENIOR"
+	MemberRoleID     = "ROLE_MEMBER"
+	CriminalRoleID   = "ROLE_CRIMINAL"
 
+	//karma roles
+	KarmaSangatBaikRoleID = "ROLE_VERY_GOOD"
+	KarmaBaikRoleID       = "ROLE_GOOD"
+	KarmaNetralRoleID     = "ROLE_NEUTRAL"
+	KarmaTidakBaikRoleID  = "ROLE_BAD"
+	KarmaJahatRoleID      = "ROLE_EVIL"
+
+	//other configs
 	AssetsDir        = "assets"
 	LogoFileName     = "logo.jpeg"
-	DatabaseFileName = "database.db"
+	DatabaseFileName = "database.db" //dont change this name unless you know what you're doing, otherwise the bot will create a new database and lose all data
 
+	//trigger commands
 	CommandPing  = "!uhuy"
 	CommandLogin = "!login"
 	CommandNobar = "!nobar"
 	CommandRules = "g!aturan"
 )
 
-var RoleTingkatanIDs = []string{
-	"ROLE_ADMIN_ID",     // Admin
-	"ROLE_MODERATOR_ID", // Moderator
-	"ROLE_HELPER_ID",    // Helper
-	"ROLE_LEGEND_ID",    // Legend (730 hari)
-	"ROLE_VETERAN_ID",   // Veteran (365 hari)
-	"ROLE_SENIOR_ID",    // Senior (90 hari)
+var RoleStaffIDs = []string{
+	StaffAdminRoleID,
+	ModeratorRoleID,
+	HelperRoleID,
+}
+
+var RoleKenaikanIDs = []string{
+	LegendRoleID,
+	VeteranRoleID,
+	SeniorRoleID,
+}
+
+var KarmaRoleIDs = []string{
+	KarmaSangatBaikRoleID,
+	KarmaBaikRoleID,
+	KarmaNetralRoleID,
+	KarmaTidakBaikRoleID,
+	KarmaJahatRoleID,
 }
 
 var (
-	KataSapaan = []string{"halo", "hai"}
-	KataPamit  = []string{"dadah", "bye"}
-	KataBuruk  = []string{"contohkatakasar1", "contohkatakasar2"}
-
-	KarmaRoleIDs = []string{
-		"ROLE_KARMA_SANGAT_BAIK_ID", // >= 100 poin
-		"ROLE_KARMA_BAIK_ID",        // >= 30 poin
-		"ROLE_KARMA_NETRAL_ID",      // >= 0 poin
-		"ROLE_KARMA_TIDAK_BAIK_ID",  // >= -50 poin
-		"ROLE_KARMA_JAHAT_ID",       // < -50 poin
-	}
+	//greetings/farewells/bad words
+	KataSapaan = []string{"hallo", ""}
+	KataPamit  = []string{"bye", ""}
+	KataBuruk  = []string{"d*mn", ""}
 )
