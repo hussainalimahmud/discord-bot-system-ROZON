@@ -304,4 +304,5 @@ Bagi siapa pun (termasuk AI Assistant) yang memperbarui atau mencatat di file in
   - Jika `bot_updates` kosong (dan marker versi saat ini belum ada di `#pengumuman`), `announceCurrentUpdate` mengirim embed **"🎉 Bot ROZON Telah Ditambahkan!"** (berisi versi awal dan panduan `/info_bot`) lalu mencatatnya ke `bot_updates`.
   - Jika `bot_updates` sudah memiliki riwayat versi sebelumnya, bot tetap mengirim embed pembaruan normal **"🚀 Pembaruan Bot ROZON"**.
 - **Alasan**: Agar saat bot pertama kali dipasang di server atau dijalankan dengan database baru, pengumuman yang tampil adalah sambutan bot ditambahkan—bukan seolah-olah update dari versi lama.
+- **[DEPLOY]**
 
