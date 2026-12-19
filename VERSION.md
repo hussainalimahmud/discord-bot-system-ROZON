@@ -60,7 +60,7 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
 6. **Keamanan dan Privasi**:
    - Jangan pernah mencatat token, secret, password, isi `.env`, atau data sensitif lainnya.
 
-## Riwayat update =====================================================================================================================================================
+## Riwayat update 
 
 ### Generasi 1 - Go
 
