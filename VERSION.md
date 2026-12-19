@@ -2,7 +2,7 @@
 
 ## 📌 Aturan & Instruksi Penulisan `VERSION.md`
 
-Bagi siapa pun (termasuk AI Assistant) yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
+Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
 
 1. **Sifat Append-Only (Hanya Menambahkan di Paling Bawah)**:
    - **DILARANG MENGEDIT ATAU MENGHAPUS** entri catatan yang sudah ditulis sebelumnya, meskipun ada perubahan rencana, koreksi, atau pembatalan kode.
