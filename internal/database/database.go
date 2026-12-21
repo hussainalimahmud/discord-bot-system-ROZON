@@ -99,16 +99,6 @@ func initSchema(conn *sql.DB) error {
 		return err
 	}
 
-	if _, err := conn.Exec(`DROP TABLE IF EXISTS bot_access`); err != nil {
-		return err
-	}
-	if _, err := conn.Exec(`DROP TABLE IF EXISTS gambreng`); err != nil {
-		return err
-	}
-	if _, err := conn.Exec(`DROP TABLE IF EXISTS undian`); err != nil {
-		return err
-	}
-
 	if _, err := conn.Exec(`ALTER TABLE deadlines ADD COLUMN is_public BOOLEAN DEFAULT 0`); err != nil {
 		lowerErr := strings.ToLower(err.Error())
 		if !strings.Contains(lowerErr, "duplicate column name") {
