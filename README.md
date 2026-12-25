@@ -2,6 +2,12 @@
 
 Bot Discord berbasis Go (Golang) untuk manajemen server komunitas, moderasi, sistem poin, tiket bantuan, dan otomatisasi server—dirancang ringan untuk berjalan stabil di hosting berkapasitas kecil (**100 MB RAM**).
 
+<p align="center">
+  <a href="https://github.com/hussainalimahmud/NAMA_REPO/archive/refs/heads/main.zip">
+    <img src="https://img.shields.io/badge/Download-Source%20Code%20(ZIP)-2ea44f?style=for-the-badge&logo=github" alt="Download ZIP">
+  </a>
+</p>
+
 ## Fitur Utama
 
 - **Slash Commands**: `/poin`, `/admin_poin`, `/admin_chat`, `/admin_role`, `/akses_bot`, `/bersihkan`, `/pengingat`, `/penjara`, `/undian`, `/info_bot`, `/hapus_channel`.
