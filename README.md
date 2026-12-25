@@ -2,7 +2,7 @@
 
 Bot Discord berbasis Go (Golang) untuk manajemen server komunitas, moderasi, sistem poin, tiket bantuan, dan otomatisasi server—dirancang ringan untuk berjalan stabil di hosting berkapasitas kecil (**100 MB RAM**).
 
-<p align="center">
+<p align="left">
   <a href="https://github.com/hussainalimahmud/discord-bot-system-ROZON/archive/refs/heads/main.zip">
     <img src="https://img.shields.io/badge/Download-Source%20Code%20(ZIP)-2ea44f?style=for-the-badge&logo=github" alt="Download ZIP">
   </a>
