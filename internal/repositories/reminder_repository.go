@@ -76,6 +76,18 @@ func (r *ReminderRepository) DeleteByID(id int) error {
 	return err
 }
 
+// UpdateByID updates the task, scheduled time, and visibility of a reminder.
+func (r *ReminderRepository) UpdateByID(id int, task string, waktu time.Time, isPublic bool) error {
+	r.db.Mu.Lock()
+	defer r.db.Mu.Unlock()
+
+	_, err := r.db.Conn.Exec(
+		`UPDATE deadlines SET tugas = ?, waktu = ?, is_public = ? WHERE id = ?`,
+		task, waktu, isPublic, id,
+	)
+	return err
+}
+
 func (r *ReminderRepository) DeleteByIDs(ids []string) error {
 	if len(ids) == 0 {
 		return nil

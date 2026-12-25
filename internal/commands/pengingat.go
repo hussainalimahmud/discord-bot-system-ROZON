@@ -22,6 +22,14 @@ func HandlePengingat(ctx *Context, s *discordgo.Session, i *discordgo.Interactio
 		tambahPengingat(ctx, s, i, i.ApplicationCommandData().Options)
 	case "list":
 		listPengingat(ctx, s, i, i.ApplicationCommandData().Options)
+	case "edit":
+		RespondDeferredEphemeral(s, i)
+		if !HasAdminAccess(s, i) {
+			EditDeferredResponse(s, i, "❌ DITOLAK! Kamu bukan Admin Besar atau Admin Magang. Nggak boleh nyentuh tombol ini!")
+			return
+		}
+		go LogMagangAction(s, i, "/pengingat edit")
+		editPengingat(ctx, s, i, i.ApplicationCommandData().Options)
 	case "hapus":
 		RespondDeferredEphemeral(s, i)
 		if !HasAdminAccess(s, i) {
@@ -96,7 +104,7 @@ func listPengingat(ctx *Context, s *discordgo.Session, i *discordgo.InteractionC
 		return
 	}
 
-	embed := &discordgo.MessageEmbed{Title: "📅 Daftar Deadline & Jadwal", Color: 0x3498DB}
+	var lines []string
 	count := 0
 	indexDinamis := 1
 	for _, r := range reminders {
@@ -108,11 +116,7 @@ func listPengingat(ctx *Context, s *discordgo.Session, i *discordgo.InteractionC
 		if r.IsPublic {
 			tipe = "📢 Publik"
 		}
-		embed.Fields = append(embed.Fields, &discordgo.MessageEmbedField{
-			Name:   fmt.Sprintf("ID: %d - %s", indexDinamis, r.Task),
-			Value:  fmt.Sprintf("⏰ %s | %s", r.Time.Format("02 January 2006 15:04"), tipe),
-			Inline: false,
-		})
+		lines = append(lines, fmt.Sprintf("**ID: %d** — **%s**\n⏰ %s | %s", indexDinamis, r.Task, r.Time.Format("02 January 2006 15:04"), tipe))
 		indexDinamis++
 	}
 
@@ -125,7 +129,45 @@ func listPengingat(ctx *Context, s *discordgo.Session, i *discordgo.InteractionC
 		return
 	}
 
-	_, _ = s.InteractionResponseEdit(i.Interaction, &discordgo.WebhookEdit{Embeds: &[]*discordgo.MessageEmbed{embed}})
+	var embeds []*discordgo.MessageEmbed
+	var current strings.Builder
+	for _, line := range lines {
+		if current.Len()+len(line)+2 > 3800 && current.Len() > 0 {
+			title := "📅 Daftar Deadline & Jadwal"
+			if len(embeds) > 0 {
+				title = fmt.Sprintf("📅 Daftar Deadline & Jadwal (Lanjutan %d)", len(embeds)+1)
+			}
+			embeds = append(embeds, &discordgo.MessageEmbed{
+				Title:       title,
+				Description: current.String(),
+				Color:       0x3498DB,
+			})
+			current.Reset()
+			if len(embeds) >= 10 {
+				break
+			}
+		}
+		if current.Len() > 0 {
+			current.WriteString("\n\n")
+		}
+		current.WriteString(line)
+	}
+	if current.Len() > 0 && len(embeds) < 10 {
+		title := "📅 Daftar Deadline & Jadwal"
+		if len(embeds) > 0 {
+			title = fmt.Sprintf("📅 Daftar Deadline & Jadwal (Lanjutan %d)", len(embeds)+1)
+		}
+		embeds = append(embeds, &discordgo.MessageEmbed{
+			Title:       title,
+			Description: current.String(),
+			Color:       0x3498DB,
+			Footer:      &discordgo.MessageEmbedFooter{Text: fmt.Sprintf("Total: %d jadwal", count)},
+		})
+	}
+
+	if _, err := s.InteractionResponseEdit(i.Interaction, &discordgo.WebhookEdit{Embeds: &embeds}); err != nil {
+		EditDeferredResponse(s, i, fmt.Sprintf("❌ Gagal menampilkan daftar pengingat: %v", err))
+	}
 }
 
 func hapusPengingat(ctx *Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) {
@@ -195,4 +237,80 @@ func hapusPengingat(ctx *Context, s *discordgo.Session, i *discordgo.Interaction
 		sb.WriteString("❌ Tidak ada pengingat yang dihapus.")
 	}
 	EditDeferredResponse(s, i, sb.String())
+}
+
+func editPengingat(ctx *Context, s *discordgo.Session, i *discordgo.InteractionCreate, options []*discordgo.ApplicationCommandInteractionDataOption) {
+	rawID := strings.TrimSpace(OptionStringValue(OptionByName(options, "id")))
+	if rawID == "" {
+		EditDeferredResponse(s, i, "❌ ID pengingat belum diisi! Cek ID-nya pakai aksi `list` dulu ya.")
+		return
+	}
+	num, err := strconv.Atoi(rawID)
+	if err != nil || num <= 0 {
+		EditDeferredResponse(s, i, fmt.Sprintf("❌ ID `%s` tidak valid! Masukkan satu angka seperti `1`.", rawID))
+		return
+	}
+
+	newTask := strings.TrimSpace(OptionStringValue(OptionByName(options, "tugas")))
+	waktuStr := strings.TrimSpace(OptionStringValue(OptionByName(options, "waktu")))
+	tampilan := OptionStringValue(OptionByName(options, "tampilkan"))
+
+	if newTask == "" && waktuStr == "" && tampilan == "" {
+		EditDeferredResponse(s, i, "❌ Isi minimal satu bagian yang ingin diubah (`tugas`, `waktu`, atau `tampilkan`).")
+		return
+	}
+
+	allRows, err := ctx.Reminders.ListAll()
+	if err != nil {
+		EditDeferredResponse(s, i, "❌ Gagal membaca daftar pengingat.")
+		return
+	}
+	idx := num - 1
+	if idx < 0 || idx >= len(allRows) {
+		EditDeferredResponse(s, i, fmt.Sprintf("❌ Pengingat dengan ID `%d` tidak ditemukan.", num))
+		return
+	}
+	target := allRows[idx]
+
+	updatedTask := target.Task
+	if newTask != "" {
+		updatedTask = newTask
+	}
+
+	updatedTime := target.Time
+	if waktuStr != "" {
+		loc, errLoc := time.LoadLocation("Asia/Jakarta")
+		if errLoc != nil {
+			loc = time.Local
+		}
+		parsedTime, err := time.ParseInLocation("02-01-2006 15:04", waktuStr, loc)
+		if err != nil {
+			EditDeferredResponse(s, i, "❌ Format waktu salah! Gunakan: `DD-MM-YYYY HH:MM`")
+			return
+		}
+		if parsedTime.Before(time.Now()) {
+			EditDeferredResponse(s, i, fmt.Sprintf("❌ Waktunya udah lewat, %s! Masukkan waktu yang akan datang.", DisplayNameFromInteraction(i)))
+			return
+		}
+		updatedTime = parsedTime
+	}
+
+	updatedPublic := target.IsPublic
+	if tampilan != "" {
+		updatedPublic = tampilan == "publik"
+	}
+
+	if err := ctx.Reminders.UpdateByID(target.ID, updatedTask, updatedTime, updatedPublic); err != nil {
+		EditDeferredResponse(s, i, "❌ Gagal memperbarui pengingat di database.")
+		return
+	}
+
+	tipe := "Privat"
+	if updatedPublic {
+		tipe = "Publik"
+	}
+	EditDeferredResponse(s, i, fmt.Sprintf(
+		"✅ Pengingat ID **%d** berhasil diperbarui!\n• **Tugas:** %s\n• **Waktu:** %s\n• **Mode:** %s",
+		num, updatedTask, updatedTime.Format("02 January 2006 15:04"), tipe,
+	))
 }

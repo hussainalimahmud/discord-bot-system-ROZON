@@ -2,7 +2,7 @@
 
 ## 📌 Aturan & Instruksi Penulisan `VERSION.md`
 
-Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
+Bagi siapa pun (termasuk AI Assistant) yang memperbarui atau mencatat di file ini, **wajib mematuhi aturan berikut**:
 
 1. **Sifat Append-Only (Hanya Menambahkan di Paling Bawah)**:
    - **DILARANG MENGEDIT ATAU MENGHAPUS** entri catatan yang sudah ditulis sebelumnya, meskipun ada perubahan rencana, koreksi, atau pembatalan kode.
@@ -60,7 +60,7 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
 6. **Keamanan dan Privasi**:
    - Jangan pernah mencatat token, secret, password, isi `.env`, atau data sensitif lainnya.
 
-## Riwayat update 
+## Riwayat update =====================================================================================================================================================
 
 ### Generasi 1 - Go
 
@@ -304,5 +304,24 @@ Bagi siapa pun yang memperbarui atau mencatat di file ini, **wajib mematuhi atur
   - Jika `bot_updates` kosong (dan marker versi saat ini belum ada di `#pengumuman`), `announceCurrentUpdate` mengirim embed **"🎉 Bot ROZON Telah Ditambahkan!"** (berisi versi awal dan panduan `/info_bot`) lalu mencatatnya ke `bot_updates`.
   - Jika `bot_updates` sudah memiliki riwayat versi sebelumnya, bot tetap mengirim embed pembaruan normal **"🚀 Pembaruan Bot ROZON"**.
 - **Alasan**: Agar saat bot pertama kali dipasang di server atau dijalankan dengan database baru, pengumuman yang tampil adalah sambutan bot ditambahkan—bukan seolah-olah update dari versi lama.
+
+#### Fitur 1.8 - Edit Pengingat pada /pengingat
+
+[2026-12-25] [VERSI: 1.8.0-F] [TIPE: TAMBAH] - Penambahan Aksi `edit` pada Command `/pengingat` untuk Mengubah Tugas, Waktu, atau Mode
+- **File Terkait**: `internal/repositories/reminder_repository.go`, `internal/services/reminder_service.go`, `internal/commands/registry.go`, `internal/commands/pengingat.go`, `internal/config/version.go`
+- **Fitur (F)**:
+  - Menambahkan `UpdateByID` pada `ReminderRepository` dan `ReminderService` untuk memperbarui isi pengingat langsung di SQLite.
+  - Menambahkan pilihan aksi `edit` (`Edit Pengingat (Khusus Admin)`) pada `/pengingat` di `registry.go` dan `HandlePengingat`.
+  - Admin Besar dan Admin Magang dapat mengubah `tugas`, `waktu` (`DD-MM-YYYY HH:MM`), atau `tampilkan` (`privat`/`publik`) berdasarkan nomor `id` dari `/pengingat list` tanpa harus menghapus dan membuat ulang jadwal.
+- **Alasan**: Memudahkan admin memperbaiki salah ketik nama jadwal, menggeser waktu, atau mengganti mode publik/privat secara langsung di SQLite tanpa menambah beban RAM.
 - **[DEPLOY]**
+
+##### Patch 1.8.1 - Perbaikan Batas 25 Field pada /pengingat list
+
+[2026-12-25] [VERSI: 1.8.1-B] [TIPE: UBAH] - Mengubah Format Daftar /pengingat list dari Embed Fields ke Embed Description agar Tidak Terkena Limit 25 Field
+- **File Terkait**: `internal/commands/pengingat.go`, `internal/config/version.go`
+- **Perubahan**:
+  - Mengubah `listPengingat` di `pengingat.go` agar menyusun daftar jadwal di `Description` (dengan pemecahan otomatis hingga beberapa embed jika melebihi 3.800 karakter) alih-alih menggunakan `embed.Fields` yang dibatasi maksimal 25 field oleh Discord.
+  - Menambahkan penanganan error pada `InteractionResponseEdit` agar interaksi tidak menggantung jika terjadi penolakan dari API Discord.
+- **Alasan**: Ketika jumlah pengingat melebihi 25 item, Discord menolak embed dengan lebih dari 25 field sehingga respons `/pengingat list` terlihat terus loading tanpa selesai.
 

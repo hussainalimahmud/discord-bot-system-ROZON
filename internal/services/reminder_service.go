@@ -31,6 +31,10 @@ func (s *ReminderService) DeleteByID(id int) error {
 	return s.repo.DeleteByID(id)
 }
 
+func (s *ReminderService) UpdateByID(id int, task string, waktu time.Time, isPublic bool) error {
+	return s.repo.UpdateByID(id, task, waktu, isPublic)
+}
+
 func (s *ReminderService) DeleteByIDs(ids []string) error {
 	return s.repo.DeleteByIDs(ids)
 }

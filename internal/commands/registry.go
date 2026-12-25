@@ -243,16 +243,17 @@ func ApplicationCommands() []*discordgo.ApplicationCommand {
 					Choices: []*discordgo.ApplicationCommandOptionChoice{
 						{Name: "Buat Pengingat Baru (Khusus Admin)", Value: "tambah"},
 						{Name: "Lihat Daftar Pengingat", Value: "list"},
+						{Name: "Edit Pengingat (Khusus Admin)", Value: "edit"},
 						{Name: "Hapus Pengingat (Khusus Admin)", Value: "hapus"},
 					},
 				},
-				{Type: discordgo.ApplicationCommandOptionString, Name: "tugas", Description: "Nama tugas/kegiatan (Khusus Tambah)", Required: false},
-				{Type: discordgo.ApplicationCommandOptionString, Name: "waktu", Description: "Format: DD-MM-YYYY HH:MM (Khusus Tambah)", Required: false},
-				{Type: discordgo.ApplicationCommandOptionString, Name: "id", Description: "ID Pengingat (contoh: 1 atau 1,2,3 - Maks 5, Khusus Hapus)", Required: false},
+				{Type: discordgo.ApplicationCommandOptionString, Name: "tugas", Description: "Nama tugas/kegiatan (Khusus Tambah & Edit)", Required: false},
+				{Type: discordgo.ApplicationCommandOptionString, Name: "waktu", Description: "Format: DD-MM-YYYY HH:MM (Khusus Tambah & Edit)", Required: false},
+				{Type: discordgo.ApplicationCommandOptionString, Name: "id", Description: "ID Pengingat (contoh: 1 atau 1,2,3 - Maks 5, Khusus Edit & Hapus)", Required: false},
 				{
 					Type:        discordgo.ApplicationCommandOptionString,
 					Name:        "tampilkan",
-					Description: "Tampilkan List Publik/Privat? (Khusus List & Tambah - Publik cuma buat Admin)",
+					Description: "Tampilkan List/Mode Publik/Privat? (Publik cuma buat Admin)",
 					Required:    false,
 					Choices: []*discordgo.ApplicationCommandOptionChoice{
 						{Name: "Privat (Hanya aku)", Value: "privat"},
